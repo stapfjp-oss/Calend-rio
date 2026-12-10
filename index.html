@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendário da Crisma 2027</title>
+<meta name="description" content="Calendário da Crisma 2027: datas dos encontros, retiros e celebrações de cada turma.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmo, paroquial, organizado — um calendário de sacristia bem feito
+   IDEA: o calendário litúrgico de parede, com as cores dos tempos litúrgicos
+   PICTURE: o mês em grade grande, com contagem para o próximo evento acima
+   COLOUR and TYPE: vermelho de Pentecostes dominante, dourado de apoio, roxo da Quaresma/Advento; Cormorant + Nunito Sans
+   LAYOUT: coluna única no celular; mês e agenda lado a lado acima de 900px */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#17110f);--card:light-dark(#ffffff,#221a17);--ink:light-dark(#2a1712,#f6ebe3);--mute:light-dark(#7d6a62,#b7a59c);--line:light-dark(#eee2d8,#3a2c27);--red:#a3171f;--redk:light-dark(#a3171f,#e0545b);--gold:light-dark(#b8860b,#e2b84d);--purp:light-dark(#6b3fa0,#b48ce6);--purpbg:light-dark(#f3ecfb,#2c2238);--blue:light-dark(#1d5fa8,#7db3ee);--green:light-dark(#2f7d4f,#73c795)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--red);color:#fff8ef;padding:26px 0 30px;position:relative;overflow:hidden}
+.top svg.flame{position:absolute;right:-20px;top:-10px;width:210px;opacity:.16}
+.top h1{font-size:clamp(34px,6vw,52px)}
+.top p{margin:6px 0 0;opacity:.9}
+.next{margin-top:20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.cnt{font-family:"Cormorant Garamond",serif;font-size:clamp(56px,12vw,84px);font-weight:700;line-height:.9}
+.cnt small{display:block;font:600 14px "Nunito Sans";opacity:.85}
+.nx b{display:block;font-size:19px}
+</style>
+<header class="top">
+  <svg class="flame" viewBox="0 0 100 140" aria-hidden="true"><path fill="#fff" d="M50 4c10 26 34 38 34 70a34 34 0 0 1-68 0c0-18 9-28 16-40 2 12 8 18 14 20-6-18-2-34 4-50z"/></svg>
+  <div class="wrap">
+    <h1>Calendário da Crisma 2027</h1>
+    <p>Crisma Jovens e Crisma de Adultos · datas do ano</p>
+    <div class="next" id="next"></div>
+  </div>
+</header>
+
+<style>
+.bar{background:var(--bg);border-bottom:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}
+.chip{flex:0 1 auto;min-height:40px;padding:6px 12px;text-align:start;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14px;line-height:1.25}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+</style>
+<nav class="bar"><div class="wrap"><div class="chips" id="chips"></div></div></nav>
+
+<style>
+.main{display:grid;gap:28px;padding:22px 0 40px}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.mh h2{font-size:32px;text-transform:capitalize}
+.nav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px}
+.nav:disabled{opacity:.3;cursor:default}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow span{text-align:center;font-size:13px;font-weight:800;color:var(--mute);padding:4px 0}
+.day{aspect-ratio:1/1.05;border-radius:10px;border:1.5px solid transparent;background:none;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:15px;font-weight:600;position:relative}
+.day.lit{background:var(--purpbg)}
+.day.has{border-color:var(--line);background:var(--card)}
+.day.lit.has{background:var(--purpbg)}
+.day.sel{border-color:var(--ink)}
+.day.today .n{background:var(--gold);color:#fff;border-radius:50%;width:26px;line-height:26px}
+.day .n{width:26px;line-height:26px;text-align:center}
+.day.hol .n{color:var(--redk)}
+.dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
+.dots i{width:7px;height:7px;border-radius:50%}
+.dots i.t{background:none!important;border:1.5px dashed currentColor;width:8px;height:8px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:12px}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.det{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;min-height:60px}
+.det h3{margin:0 0 6px;font-size:15px;color:var(--mute);font-weight:800}
+.det .none{color:var(--mute);font-size:15px;margin:0}
+</style>
+<main class="wrap main">
+  <section class="cal" aria-label="Visão mensal">
+    <div class="mh">
+      <button class="nav" id="prev" aria-label="Mês anterior">‹</button>
+      <h2 id="mtitle"></h2>
+      <button class="nav" id="nxt" aria-label="Próximo mês">›</button>
+    </div>
+    <div class="dow"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+    <div class="grid" id="grid"></div>
+    <div class="leg" id="leg"></div>
+    <div class="det" id="det"></div>
+  </section>
+
+<style>
+.ag h2{font-size:34px;margin-bottom:12px}
+.mo{font-weight:800;font-size:13px;color:var(--mute);margin:18px 0 6px;text-transform:uppercase;letter-spacing:.02em}
+.ev{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ev .d{text-align:center;border-radius:12px;padding:6px 0;color:#fff;align-self:start}
+.ev .d b{display:block;font:700 28px/1 "Cormorant Garamond",serif}
+.ev .d span{font-size:12px;font-weight:800;text-transform:uppercase}
+.ev.past{opacity:.5}
+.ev h4{margin:0;font-size:17px;line-height:1.3}
+.ev p{margin:2px 0 0;font-size:15px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;margin-top:6px;white-space:nowrap;border:1.5px solid currentColor}
+.tent{border-style:dashed}
+.ev .d.tbd{background:none!important;border:2px dashed currentColor;color:var(--ink)}
+.del{border:0;background:none;color:var(--mute);font-size:13px;text-decoration:underline;padding:6px 0;min-height:32px}
+</style>
+  <section class="ag" aria-label="Agenda">
+    <h2>Agenda do ano</h2>
+    <button class="expall" id="expall">Baixar todos para a agenda do celular (.ics)</button>
+    <p class="hint">Cada evento também tem os botões <b>Google Agenda</b> e <b>Celular</b>. Os eventos vão como uma cópia: se uma data mudar, adicione de novo.</p>
+    <div id="list"></div>
+  </section>
+</main>
+
+<style>
+.acts{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.acts a,.acts button{border:0;background:none;font-size:14px;font-weight:700;padding:8px 10px 8px 0;min-height:40px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px;color:var(--blue)}
+.acts button{color:var(--green)}
+.expall{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:800;padding:0 16px;margin:0 0 4px;color:var(--ink)}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.st{font-size:13px;opacity:.85;margin-top:14px;flex-basis:100%}
+.small{font-size:13px;color:var(--mute)}
+.del{border:0;background:none;color:var(--mute);font-size:13px;text-decoration:underline;padding:6px 0;min-height:32px}
+footer{padding:20px 0 36px;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+</style>
+<footer><div class="wrap">As datas vêm da planilha oficial e se atualizam sempre que a página é aberta.</div></footer>
+
+<script>
+{
+// ===== Planilha de onde vêm as datas =====
+const SHEET_ID='1M6Ea-g_AaQYwJyJWXd4FwZ0p-Qe41hrbbSaghLSxp-s';
+const SHEET_TAB='Calendário 2027';
+const CSV_URL='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&headers=1&range=A2:G500&sheet='+encodeURIComponent(SHEET_TAB);
+
+// Cópia de segurança (10/12/2026), usada só se a planilha não abrir
+const BACKUP=`Data,Dia,Evento,Turma,Situação,Horário,Observações
+14/02/2027,domingo,Missa da Eleição,Crisma de Adultos (Turma 2026),Confirmada,,1º domingo da Quaresma. Para os adultos da turma ainda não batizados.
+20/02/2027,sábado,Festa das Inscrições,Crisma Jovens 1º ano (Turma 2027),Confirmada,,Para as novas turmas · 1º dia
+21/02/2027,domingo,Festa das Inscrições,Crisma Jovens 1º ano (Turma 2027),Confirmada,,Para as novas turmas · 2º dia
+28/02/2027,domingo,I Escrutínio,Crisma de Adultos (Turma 2026),Confirmada,,3º domingo da Quaresma. Para os adultos da turma ainda não batizados.
+06/03/2027,sábado,Festa da Acolhida (opção sábado) - COMEÇO DA NOVA TURMA,Crisma Jovens 1º ano (Turma 2027),A confirmar,,"Apresentação dos pais, catequistas... Não é necessariamente o 1º encontro."
+07/03/2027,domingo,Festa da Acolhida (opção domingo) - COMEÇO DA NOVA TURMA,Crisma Jovens 1º ano (Turma 2027),A confirmar,,No domingo pode ser feita como o “1º encontro”.
+07/03/2027,domingo,II Escrutínio,Crisma de Adultos (Turma 2026),Confirmada,,4º domingo da Quaresma. Para os adultos da turma ainda não batizados.
+07/03/2027,domingo,Início da Turma 2027 (opção março),Crisma de Adultos (Turma 2027),A confirmar,,"A confirmar a data do início. Foi sugerido na reunião que começasse junto a Crisma dos jovens, em Março, ou apenas após a Crisma da turma anterior (após 03/04/2027)"
+13/03/2027,sábado,Retiro Espiritual dos Adultos,Crisma de Adultos (Turma 2026),Confirmada,,
+14/03/2027,domingo,III Escrutínio,Crisma de Adultos (Turma 2026),Confirmada,,5º domingo da Quaresma. Para os adultos da turma ainda não batizados.
+20/03/2027,sábado,Confissões (previsão),Crisma de Adultos (Turma 2026),A confirmar,,"Na semana anterior à 1ª Eucaristia — dia exato a definir. Só para os adultos já batizados anteriormente: quem for batizado na Vigília não precisa, pois o Batismo já perdoa os pecados."
+27/03/2027,sábado,Batismo (Vigília Pascal),Crisma de Adultos (Turma 2026),Confirmada,,Para os adultos da turma ainda não batizados.
+27/03/2027,sábado,1ª Eucaristia (opção Vigília Pascal),Crisma de Adultos (Turma 2026),A confirmar,,Para todos os adultos que receberam o Batismo e ainda não fizeram a 1ª Eucaristia.
+28/03/2027,domingo,1ª Eucaristia (opção Domingo de Páscoa),Crisma de Adultos (Turma 2026),A confirmar,,Para todos os adultos que receberam o Batismo e ainda não fizeram a 1ª Eucaristia.
+03/04/2027,sábado,Sacramento da Crisma — adultos,Crisma de Adultos (Turma 2026),Confirmada,15:00,Tempo Pascal. Encerramento da turma 2026.
+04/04/2027,domingo,Data máxima de aceitação,Crisma Jovens 1º ano (Turma 2027),Confirmada,,Prazo final para a entrada de novos crismandos.
+11/04/2027,domingo,Início da Turma 2027 (opção abril),Crisma de Adultos (Turma 2027),A confirmar,,"A confirmar a data do início. Foi sugerido na reunião que começasse junto a Crisma dos jovens, em Março, ou apenas após a Crisma da turma anterior (após 03/04/2027)"
+23/05/2027,domingo,Encontro Diocesano de Crismandos,Crisma Jovens 2º ano (Turma 2026),Confirmada,,
+28/08/2027,sábado,Retiro da Crisma,Crisma Jovens 2º ano (Turma 2026),Confirmada,,1º dia
+29/08/2027,domingo,Retiro da Crisma,Crisma Jovens 2º ano (Turma 2026),Confirmada,,2º dia
+11/09/2027,sábado,Confissões (previsão),Crisma Jovens 2º ano (Turma 2026),A confirmar,,Uma semana antes da 1ª Eucaristia — dia exato a definir
+19/09/2027,domingo,1ª Eucaristia,Crisma Jovens 2º ano (Turma 2026),Confirmada,,
+27/11/2027,sábado,Celebração da Crisma,Crisma Jovens 2º ano (Turma 2026),Confirmada,15:00,
+05/12/2027,domingo,Entrega da Profissão de Fé (Credo),Crisma Jovens 1º ano (Turma 2027),Confirmada,,Encerramento do ano dos encontros
+,,Encontrão,Crisma Jovens 1º ano (Turma 2027),Sem data,,Data a definir — a comunidade decide`;
+
+const LIT=[
+ ['2027-02-08','Carnaval',1],['2027-02-09','Carnaval',1],['2027-02-10','Quarta-feira de Cinzas'],['2027-03-21','Domingo de Ramos'],['2027-03-25','Quinta-feira Santa'],['2027-03-26','Sexta-feira da Paixão',1],['2027-03-28','Páscoa'],
+ ['2027-04-21','Tiradentes',1],['2027-05-01','Dia do Trabalho',1],['2027-05-09','Ascensão do Senhor'],['2027-05-16','Pentecostes'],['2027-05-27','Corpus Christi',1],
+ ['2027-06-13','Santo Antônio'],['2027-09-07','Independência',1],['2027-10-12','N. Sra. Aparecida',1],['2027-11-02','Finados',1],['2027-11-15','Proclamação da República',1],
+ ['2027-11-20','Consciência Negra',1],['2027-11-21','Cristo Rei'],['2027-11-28','1º Domingo do Advento'],['2027-12-25','Natal',1]
+].map(([d,n,h])=>({d,n,t:'lit',hol:h,lit:1}));
+const PURPLE=[['2027-02-10','2027-03-24'],['2027-11-28','2027-12-24']];
+const PAL=['#b8860b','#c2185b','#00838f','#6d4c41','#ef6c00','#455a64'];
+const T={},F={};let EV=[],stText='Carregando as datas da planilha…';
+const FKEY='crisma2027-site-f';
+try{Object.assign(F,JSON.parse(localStorage.getItem(FKEY)||'{}'))}catch(e){}
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const hr=h=>{if(!h)return'';const[a,b]=String(h).split(':');return Number(a)+'h'+(b&&b!=='00'?b:'')};
+const now=new Date(),today=iso(now);
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const SEM=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const $=id=>document.getElementById(id);
+
+function csv(text){
+ const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+  else f+=c}
+ if(f!==''||row.length){row.push(f);rows.push(row)}
+ return rows;
+}
+function toIso(s){
+ s=(s||'').trim();let m;
+ if(m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+ if(m=s.match(/^(\d{4})-(\d{2})-(\d{2})/))return m[0];
+ return '';
+}
+function toTime(s){const m=(s||'').trim().match(/^(\d{1,2}):(\d{2})/);return m?m[1].padStart(2,'0')+':'+m[2]:''}
+function colorFor(name,i){
+ if(/1º ano|1o ano|primeiro/i.test(name))return'#2f7d4f';
+ if(/2º ano|2o ano|segundo/i.test(name))return'#a3171f';
+ if(/adult/i.test(name)&&/2026/.test(name))return'#1d5fa8';
+ if(/adult/i.test(name)&&/2027/.test(name))return'#b8860b';
+ return PAL[i%PAL.length];
+}
+function load(text){
+ const r=csv(text);if(!r.length)throw new Error('vazia');
+ const H=r[0].map(h=>h.trim().toLowerCase());
+ const ix=k=>H.findIndex(h=>h.startsWith(k));
+ const iD=ix('data'),iE=ix('evento'),iT=ix('turma'),iS=ix('situa'),iH=ix('hor'),iO=ix('obs');
+ if(iE<0||iT<0)throw new Error('colunas');
+ const out=[];const names=[];
+ r.slice(1).forEach((c,k)=>{const n=(c[iE]||'').trim();if(!n)return;
+  const t=(c[iT]||'').trim()||'Sem turma',s=(c[iS]||'').trim();
+  if(!names.includes(t))names.push(t);
+  out.push({id:'r'+k,d:iD>=0?toIso(c[iD]):'',n,t,h:iH>=0?toTime(c[iH]):'',x:iO>=0?(c[iO]||'').trim():'',tent:/a confirmar/i.test(s)});
+ });
+ if(!out.length)throw new Error('sem eventos');
+ const rank=n=>/1º ano/.test(n)?0:/2º ano/.test(n)?1:/adult/i.test(n)&&/2026/.test(n)?2:/adult/i.test(n)&&/2027/.test(n)?3:4;
+ names.sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b));
+ Object.keys(T).forEach(k=>delete T[k]);
+ names.forEach((n,i)=>{T[n]={n,c:colorFor(n,i)};if(F[n]===undefined)F[n]=1});
+ T.lit={n:'Liturgia e feriados',c:'#6b3fa0'};if(F.lit===undefined)F.lit=1;
+ EV=out;
+}
+
+const mine=()=>EV;
+const dated=()=>[...EV.filter(e=>e.d),...LIT].filter(e=>F[e.t]).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+const inPurple=s=>PURPLE.some(([a,b])=>s>=a&&s<=b);
+let sel=null;
+let cur=pd(today)<pd('2027-02-01')?new Date(2027,1,1):new Date(now.getFullYear(),now.getMonth(),1);
+if(cur>new Date(2027,11,1))cur=new Date(2027,11,1);
+
+// ===== Google Agenda e .ics =====
+const ymd=s=>s.replace(/-/g,'');
+const nextDay=s=>{const d=pd(s);d.setDate(d.getDate()+1);return iso(d)};
+const utc=(s,h,add)=>{const[a,b]=(h||'0:0').split(':').map(Number);const d=new Date(Date.UTC(...s.split('-').map((v,i)=>i===1?v-1:+v),a+3+(add||0),b||0));return d.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'};
+const desc=e=>[e.x,e.t,e.tent?'Data a confirmar':''].filter(Boolean).join('\n');
+const gcal=e=>'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.n)+'&dates='+(e.h?utc(e.d,e.h)+'/'+utc(e.d,e.h,2):ymd(e.d)+'/'+ymd(nextDay(e.d)))+'&details='+encodeURIComponent(desc(e))+'&ctz=America/Sao_Paulo';
+const ie=t=>String(t||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+function ics(list){
+ const st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Calendario Crisma 2027//PT-BR','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+ list.forEach(e=>{L.push('BEGIN:VEVENT','UID:'+ymd(e.d)+'-'+encodeURIComponent(e.n).slice(0,40)+'@crisma2027','DTSTAMP:'+st);
+  if(e.h)L.push('DTSTART:'+utc(e.d,e.h),'DTEND:'+utc(e.d,e.h,2));else L.push('DTSTART;VALUE=DATE:'+ymd(e.d),'DTEND;VALUE=DATE:'+ymd(nextDay(e.d)));
+  L.push('SUMMARY:'+ie(e.n));const ds=desc(e);if(ds)L.push('DESCRIPTION:'+ie(ds));L.push('END:VEVENT')});
+ L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n';
+}
+function download(list,name){
+ if(!list.length)return;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics(list)],{type:'text/calendar'}));a.download=name;
+ document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+
+// ===== Desenho =====
+function chips(){
+ $('chips').innerHTML=Object.entries(T).map(([k,v])=>`<button class="chip" data-k="${esc(k)}" aria-pressed="${!!F[k]}"><i style="background:${v.c}"></i>${esc(v.n)}</button>`).join('');
+ $('leg').innerHTML=`<span><i style="background:var(--purpbg);border:1px solid var(--purp)"></i>Quaresma / Advento</span><span><i style="border:1.5px dashed var(--mute)"></i>Data a confirmar</span><span><i style="background:var(--gold);border-radius:50%"></i>Hoje</span>`;
+}
+function next(){
+ const up=EV.filter(e=>e.d&&e.d>=today).sort((a,b)=>a.d<b.d?-1:1)[0];let h;
+ if(!up)h='<div class="nx"><b>Nenhum evento futuro marcado.</b></div>';
+ else{const days=Math.round((pd(up.d)-pd(today))/864e5),dt=pd(up.d);
+  h=`<div class="cnt">${days===0?'Hoje':days}${days?'<small>'+(days===1?'dia':'dias')+' para</small>':''}</div><div class="nx"><b>${esc(up.n)}</b>${SEM[dt.getDay()]}, ${dt.getDate()} de ${MES[dt.getMonth()]}${up.h?' às '+esc(hr(up.h)):''}</div>`}
+ $('next').innerHTML=h+`<div class="st">${esc(stText)}</div>`;
+}
+function month(){
+ const y=cur.getFullYear(),m=cur.getMonth();
+ $('mtitle').textContent=MES[m]+' '+y;
+ $('prev').disabled=y===2027&&m<=0;$('nxt').disabled=y===2027&&m>=11;
+ const by={};dated().forEach(e=>(by[e.d]=by[e.d]||[]).push(e));
+ const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+ let h='';for(let i=0;i<first;i++)h+='<span></span>';
+ for(let d=1;d<=n;d++){
+  const s=iso(new Date(y,m,d)),es=by[s]||[];
+  const cls=['day',es.some(e=>!e.lit)?'has':'',F.lit&&inPurple(s)?'lit':'',es.some(e=>e.hol)?'hol':'',s===today?'today':'',s===sel?'sel':''].join(' ');
+  const lab=d+' de '+MES[m]+(es.length?': '+es.map(e=>e.n).join(', '):'');
+  h+=`<button class="${cls}" data-d="${s}" aria-label="${esc(lab)}"><span class="n">${d}</span><span class="dots">${es.map(e=>`<i class="${e.tent?'t':''}" style="background:${T[e.t].c};color:${T[e.t].c}"></i>`).join('')}</span></button>`;
+ }
+ $('grid').innerHTML=h;detail();
+}
+function detail(){
+ const y=cur.getFullYear(),m=cur.getMonth(),pre=iso(new Date(y,m,1)).slice(0,7);
+ if(!sel||sel.slice(0,7)!==pre){
+  const es=dated().filter(e=>e.d.slice(0,7)===pre);
+  $('det').innerHTML=`<h3>Tudo em ${MES[m]}</h3>`+(es.length?es.map(card).join(''):'<p class="none">Nada marcado neste mês.</p>')+'<p class="small" style="margin-top:8px">Toque em um dia para ver só ele.</p>';return}
+ const dt=pd(sel),es=dated().filter(e=>e.d===sel);
+ $('det').innerHTML=`<h3>${SEM[dt.getDay()]}, ${dt.getDate()} de ${MES[dt.getMonth()]}</h3>`+(es.length?es.map(card).join(''):'<p class="none">Nada marcado neste dia.</p>')+`<button class="del" data-all="1">Ver tudo de ${MES[m]}</button>`;
+}
+function card(e){
+ const c=T[e.t].c,nd=!e.d,dt=nd?null:pd(e.d),past=!nd&&e.d<today;
+ const box=nd?`<div class="d tbd" style="color:${c}"><b>?</b><span>data</span></div>`:`<div class="d${e.tent?' tbd':''}" style="background:${c};${e.tent?'color:'+c:''}"><b>${dt.getDate()}</b><span>${SEM[dt.getDay()].slice(0,3)}</span></div>`;
+ const acts=e.lit||nd?'':`<div class="acts"><a href="${esc(gcal(e))}" target="_blank" rel="noopener">Google Agenda</a><button data-ics="${esc(e.id)}">Celular</button></div>`;
+ return `<div class="ev${past?' past':''}">${box}<div><h4>${esc(e.n)}${e.h?' · '+esc(hr(e.h)):''}</h4>${e.x?`<p style="white-space:pre-line">${esc(e.x)}</p>`:''}<span class="tag${e.tent||nd?' tent':''}" style="color:${c}">${esc(T[e.t].n)}${e.tent?' · a confirmar':''}</span>${acts}</div></div>`;
+}
+function list(){
+ let h='',lm=-1;
+ dated().filter(e=>!e.lit).forEach(e=>{const m=pd(e.d).getMonth();if(m!==lm){h+=`<div class="mo">${MES[m]}</div>`;lm=m}h+=card(e)});
+ const tb=EV.filter(e=>!e.d&&F[e.t]);
+ if(tb.length)h+='<div class="mo">Sem data ainda</div>'+tb.map(card).join('');
+ $('list').innerHTML=h||'<p class="none">Nenhum evento com esses filtros.</p>';
+}
+function all3(){chips();next();month();list()}
+
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;F[k]=F[k]?0:1;try{localStorage.setItem(FKEY,JSON.stringify(F))}catch(x){}all3()});
+$('prev').addEventListener('click',()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);sel=null;month()});
+$('nxt').addEventListener('click',()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);sel=null;month()});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;sel=sel===b.dataset.d?null:b.dataset.d;month()});
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-all]')){sel=null;month()}
+ const ic=e.target.closest('[data-ics]');if(ic){const ev=EV.find(x=>x.id===ic.dataset.ics);if(ev)download([ev],'Crisma - '+ev.n.replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,60)+'.ics')}
+ if(e.target.closest('#expall'))download(EV.filter(x=>x.d&&F[x.t]),'Calendario Crisma 2027.ics');
+});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&!$('prev').disabled)$('prev').click();if(e.key==='ArrowRight'&&!$('nxt').disabled)$('nxt').click()});
+
+load(BACKUP);all3();
+fetch(CSV_URL,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()})
+ .then(t=>{load(t);stText='Datas atualizadas da planilha agora.';all3()})
+ .catch(()=>{stText='Não consegui abrir a planilha agora; mostrando as datas de 10/12/2026.';next()});
+}
+</script>
+</body>
+</html>
